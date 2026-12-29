@@ -20,8 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: iosevka-ver
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VER=$(curl -sL https://api.github.com/repos/be5invis/iosevka/releases/latest | jq -r ".tag_name")
+          VER=$(gh api repos/be5invis/iosevka/releases/latest --jq '.tag_name')
+          if [ -z "$VER" ] || [ "$VER" = "null" ]; then
+            echo "Failed to determine latest Iosevka version" >&2
+            exit 1
+          fi
           echo "version=$VER" >> $GITHUB_OUTPUT
       - id: commit-short
         run: echo "id=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
